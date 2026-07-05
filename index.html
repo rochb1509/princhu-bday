@@ -9,6 +9,9 @@
             --bg-color: #000000;
             --system-green: #00ff66;
             --boyfriend-white: #ffffff;
+            --accent-blue: #58a6ff;
+            --evil-red: #ff3333;
+            --rochie-pink: #ff66b2;
         }
 
         body, html {
@@ -57,21 +60,33 @@
             animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
         }
 
-        /* Sprite Viewport */
+        /* Sprite Viewport Layout Adjustments */
         #sprite-container {
             height: 150px;
             display: flex;
             align-items: center;
             justify-content: center;
+            gap: 20px;
             margin-bottom: 20px;
             opacity: 0;
             transition: opacity 0.5s ease;
         }
 
-        #boyfriend-sprite {
+        .actor-img {
             height: 100%;
             width: auto;
             image-rendering: pixelated;
+            transition: transform 0.2s ease;
+        }
+
+        /* Flashing Obstacle Animation */
+        .flash-scale {
+            animation: obstacleFlash 0.4s ease 3;
+        }
+
+        @keyframes obstacleFlash {
+            0%, 100% { transform: scale(1); filter: brightness(1); }
+            50% { transform: scale(1.4); filter: brightness(1.5) drop-shadow(0 0 15px red); }
         }
 
         /* Story Dialogue Module */
@@ -93,24 +108,35 @@
 
         .speaker-bf { border: 2px solid var(--boyfriend-white); color: var(--boyfriend-white); }
         .speaker-sys { border: 2px solid var(--system-green); color: var(--system-green); box-shadow: 0 0 10px rgba(0, 255, 102, 0.2); }
+        .speaker-evil { border: 2px solid var(--evil-red); color: var(--evil-red); box-shadow: 0 0 15px rgba(255, 51, 51, 0.4); }
+        .speaker-me { border: 2px solid var(--rochie-pink); color: var(--rochie-pink); box-shadow: 0 0 10px rgba(255, 102, 178, 0.3); }
 
-        /* --- TRIVIA PROTOCOL INTERFACE STYLES --- */
-        #trivia-container {
+        /* --- THE PURE OUTRO TEXT PRESENTATION --- */
+        .speaker-pure {
+            border: none !important;
+            box-shadow: none !important;
+            color: #ffffff !important;
+            font-size: 1.2rem;
+            line-height: 1.6;
+            max-width: 500px;
+        }
+
+        /* --- GAME CONTAINERS DISPLAY SYSTEM --- */
+        #trivia-container, #memory-container, #whack-container, #word-container, #runner-container {
             display: none;
-            width: 90%;
-            max-width: 400px;
+            width: 95%;
+            max-width: 380px;
             flex-direction: column;
             align-items: center;
             box-sizing: border-box;
         }
 
+        /* --- TRIVIA INTERFACE --- */
         .question-frame {
-            background-image: url("C:\Users\Dell\Desktop\projects\bday project\princhu-bday\question.png");
+            background-image: url("question.png");
             background-size: 100% 100%;
             background-repeat: no-repeat;
-            background-color: #161b22; /* Fallback frame fill color */
-            border: 2px solid #ff007f;  /* Fallback frame custom border */
-            border-radius: 8px;
+            background-color: transparent; 
             width: 100%;
             padding: 30px 20px;
             box-sizing: border-box;
@@ -118,7 +144,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            color: #ffffff;
+            color: #c0187d;
             font-weight: bold;
             font-size: 1rem;
             text-align: center;
@@ -133,14 +159,13 @@
         }
 
         .option-node {
-            background-image: url("C:\Users\Dell\Desktop\projects\bday project\princhu-bday\option.png");
+            background-image: url("option.png");
             background-size: 100% 100%;
             background-repeat: no-repeat;
-            background-color: #e3b341; /* Fallback visible yellow button fill */
-            border: 2px solid #ffffff;
-            border-radius: 6px;
+            background-color: transparent; 
+            border: none;
             padding: 18px 15px;
-            color: #000000; /* High contrast black text color */
+            color: #000000; 
             font-weight: bold;
             font-size: 0.95rem;
             font-family: inherit;
@@ -148,44 +173,65 @@
             width: 100%;
             text-align: center;
             box-sizing: border-box;
-            transition: transform 0.1s ease;
-            -webkit-tap-highlight-color: transparent;
-        }
-
-        .option-node.selected {
-            transform: scale(0.96);
-            filter: brightness(0.85) contrast(1.2);
-            border: 2px solid var(--system-green); /* Visual indicator for selection */
-        }
-
-        .submit-trigger {
-            background-image: url("C:\Users\Dell\Desktop\projects\bday project\princhu-bday\submit.png");
-            background-size: 100% 100%;
-            background-repeat: no-repeat;
-            background-color: var(--system-green); /* Fallback active background */
-            color: #000000;
-            font-weight: bold;
-            font-family: inherit;
-            border: 2px solid #ffffff;
-            border-radius: 6px;
-            width: 160px;
-            height: 50px;
-            cursor: pointer;
-            -webkit-tap-highlight-color: transparent;
-            transition: transform 0.1s ease;
             display: flex;
             align-items: center;
             justify-content: center;
         }
-        
-        /* Fallback text description inside button if local image fails */
-        .submit-trigger::after {
-            content: "SUBMIT";
+
+        .option-node.selected {
+            transform: scale(0.96);
+            filter: brightness(0.8) contrast(1.2);
         }
-        
-        .submit-trigger:active {
-            transform: scale(0.95);
+
+        .submit-trigger {
+            background-image: url("submit.png");
+            background-size: 100% 100%;
+            background-repeat: no-repeat;
+            background-color: transparent; 
+            border: none;
+            width: 160px;
+            height: 50px;
+            cursor: pointer;
+            color: #400505; 
+            font-weight: bold;
+            font-size: 1rem;
+            font-family: inherit;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-transform: uppercase;
         }
+
+        /* --- MEMORY INTERFACE --- */
+        .memory-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; width: 100%; margin-top: 10px; }
+        .memory-grid :nth-child(10) { grid-column: 2; }
+        .card { aspect-ratio: 3 / 4; position: relative; transform-style: preserve-3d; transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.2); cursor: pointer; }
+        .card.flipped { transform: rotateY(180deg); }
+        .card-front, .card-back { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 6px; }
+        .card-back { background-image: url("card.png"); background-size: 100% 100%; background-repeat: no-repeat; background-color: transparent; z-index: 2; }
+        .card-front { background-size: cover; background-position: center; background-repeat: no-repeat; transform: rotateY(180deg); border: 2px solid var(--accent-blue); box-sizing: border-box; background-color: #161b22; z-index: 1; }
+
+        /* --- WHACK A VIRUS INTERFACE --- */
+        .whack-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; width: 100%; }
+        .tunnel-hole { aspect-ratio: 1 / 1; background-image: url("tunnel.png"); background-size: 100% 100%; background-repeat: no-repeat; position: relative; cursor: pointer; }
+        .virus-target { width: 80%; height: 80%; background-image: url("virus.png"); background-size: 100% 100%; background-repeat: no-repeat; position: absolute; top: 10%; left: 10%; display: none; image-rendering: pixelated; }
+
+        /* --- WORD PUZZLE INTERFACE --- */
+        #word-bank { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-bottom: 15px; color: #ffffff; font-weight: bold; font-size: 0.9rem; }
+        .bank-word { background: #1f242c; padding: 5px 10px; border-radius: 4px; border: 1px solid var(--accent-blue); text-transform: uppercase; }
+        .bank-word.found { text-decoration: line-through; color: #555555; border-color: var(--system-green); background: rgba(0, 255, 102, 0.05); }
+        .word-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; width: 100%; background-color: #0d1117; padding: 10px; border-radius: 8px; border: 2px solid var(--system-green); }
+        .grid-cell { aspect-ratio: 1 / 1; display: flex; align-items: center; justify-content: center; color: #ffffff; font-weight: bold; font-size: 1.1rem; background: #161b22; border-radius: 4px; cursor: pointer; }
+        .grid-cell.selected { background-color: var(--accent-blue); color: #000000; }
+        .grid-cell.confirmed { background-color: var(--system-green); color: #000000; box-shadow: 0 0 5px var(--system-green); }
+
+        /* --- RUNNER ENGINE FINAL CHASE STYLES --- */
+        #canvas-viewport { width: 100%; height: 260px; background-color: #0d1117; border: 2px solid var(--system-green); border-radius: 8px; position: relative; overflow: hidden; box-sizing: border-box; }
+        .runner-avatar { width: 45px; height: 45px; background-image: url("runner.gif"); background-size: 100% 100%; position: absolute; bottom: 10px; left: 147px; image-rendering: pixelated; transition: left 0.15s ease-out; }
+        .falling-entity { width: 35px; height: 35px; position: absolute; background-size: 100% 100%; image-rendering: pixelated; }
+        .controller-pad { display: flex; gap: 30px; margin-top: 15px; width: 100%; justify-content: center; }
+        .control-btn { width: 75px; height: 55px; background-color: #161b22; border: 2px solid var(--system-green); border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+        .control-btn img { width: 30px; height: 30px; image-rendering: pixelated; }
 
         .tap-hint {
             position: absolute;
@@ -208,7 +254,7 @@
     <div id="game-container" onclick="canvasClickEvent()">
         
         <div id="sprite-container">
-            <img id="boyfriend-sprite" src="C:\Users\Dell\Desktop\projects\bday project\boyfie.png" alt="Boyfriend">
+            <!-- Modified view container framework to allow multiple dynamic inline elements -->
         </div>
 
         <div id="dialogue-field" class="dialogue-box speaker-bf">
@@ -218,37 +264,198 @@
         <div id="trivia-container" onclick="event.stopPropagation()">
             <div id="q-box" class="question-frame">Loading Question...</div>
             <div class="options-grid" id="opts-grid"></div>
-            <button class="submit-trigger" onclick="evaluateTriviaAnswer()"></button>
+            <button class="submit-trigger" id="sub-btn" onclick="evaluateTriviaAnswer()">SUBMIT</button>
+        </div>
+
+        <div id="memory-container" onclick="event.stopPropagation()">
+            <div class="memory-grid" id="memory-grid"></div>
+        </div>
+
+        <div id="whack-container" onclick="event.stopPropagation()">
+            <div class="whack-grid" id="whack-grid">
+                <div class="tunnel-hole" onclick="whackTargetHit(0)"><div class="virus-target"></div></div>
+                <div class="tunnel-hole" onclick="whackTargetHit(1)"><div class="virus-target"></div></div>
+                <div class="tunnel-hole" onclick="whackTargetHit(2)"><div class="virus-target"></div></div>
+                <div class="tunnel-hole" onclick="whackTargetHit(3)"><div class="virus-target"></div></div>
+                <div class="tunnel-hole" onclick="whackTargetHit(4)"><div class="virus-target"></div></div>
+                <div class="tunnel-hole" onclick="whackTargetHit(5)"><div class="virus-target"></div></div>
+                <div class="tunnel-hole" onclick="whackTargetHit(6)"><div class="virus-target"></div></div>
+                <div class="tunnel-hole" onclick="whackTargetHit(7)"><div class="virus-target"></div></div>
+                <div class="tunnel-hole" onclick="whackTargetHit(8)"><div class="virus-target"></div></div>
+            </div>
+        </div>
+
+        <div id="word-container" onclick="event.stopPropagation()">
+            <div id="word-bank"></div>
+            <div class="word-grid" id="word-grid"></div>
+        </div>
+
+        <div id="runner-container" onclick="event.stopPropagation()">
+            <div id="canvas-viewport">
+                <div class="runner-avatar" id="player-avatar"></div>
+            </div>
+            <div class="controller-pad">
+                <button class="control-btn" onclick="shiftPlayerLane(-1)"><img src="left.png" alt="Left"></button>
+                <button class="control-btn" onclick="shiftPlayerLane(1)"><img src="right.png" alt="Right"></button>
+            </div>
         </div>
 
         <div id="prompt-guide" class="tap-hint">[ TAP SCREEN TO CONTINUE ]</div>
     </div>
 
     <script>
-        // Game Stage Configuration Array
         const storyTimeline = [
-            // --- SCENE 1 PIPELINE ---
-            { mode: "story", text: "wait.....what happend? where am i?", speaker: "bf", showSprite: false },
-            { mode: "story", text: "Unidentified entity trying to access system", speaker: "sys", showSprite: false },
-            { mode: "story", text: "what is this? WAIT WHY DO I LOOK LIKE THIS???", speaker: "bf", showSprite: true },
-            { mode: "story", text: "Help us to control these entities so they dont hack into the system", speaker: "sys", showSprite: true },
-            { mode: "story", text: "Well, i guess this is what im doing now", speaker: "bf", showSprite: true },
+            // --- SCENE 1 ---
+            { mode: "story", text: "wait.....what happend? where am i?", speaker: "bf", showSprite: "none" },
+            { mode: "story", text: "Unidentified entity trying to access system", speaker: "sys", showSprite: "none" },
+            { mode: "story", text: "what is this? WAIT WHY DO I LOOK LIKE THIS???", speaker: "bf", showSprite: "bf_only" },
+            { mode: "story", text: "Help us to control these entities so they dont hack into the system", speaker: "sys", showSprite: "bf_only" },
+            { mode: "story", text: "Well, i guess this is what im doing now", speaker: "bf", showSprite: "bf_only" },
             
-            // --- SCENE 2 TRIVIA ANNOUNCEMENT ---
-            { mode: "story", text: "TASK 1: The Trivia Challenge", speaker: "sys", showSprite: false },
-            { mode: "story", text: "Answer these questions to gain access to the system", speaker: "sys", showSprite: false },
-            
-            // --- INTERACTIVE PLAY TRANSITION PIN ---
+            // --- SCENE 2 ---
+            { mode: "story", text: "TASK 1: The Trivia Challenge", speaker: "sys", showSprite: "none" },
+            { mode: "story", text: "Answer these questions to gain access to the system", speaker: "sys", showSprite: "none" },
             { mode: "gameplay_trivia" },
             
-            // --- SCENE 2 OUTRO PIPELINE ---
-            { mode: "story", text: "Access granted", speaker: "sys", showSprite: false, action: "give_heart" },
-            { mode: "story", text: "One life received", speaker: "sys", showSprite: false },
-            { mode: "story", text: "wow i got a heart!!!", speaker: "bf", showSprite: true },
-            { mode: "story", text: "[ Scene 2 Complete. Ready for Next Phase! ]", speaker: "sys", showSprite: false }
+            { mode: "story", text: "Access granted", speaker: "sys", showSprite: "none", action: "give_first_heart" },
+            { mode: "story", text: "One life received", speaker: "sys", showSprite: "none" },
+            { mode: "story", text: "wow i got a heart!!!", speaker: "bf", showSprite: "bf_only" },
+            
+            // --- SCENE 3 ---
+            { mode: "story", text: "congrats mr. Prince on receiving a heart", speaker: "sys", showSprite: "none" },
+            { mode: "story", text: "keep finishing all the tasks and receive a heart", speaker: "sys", showSprite: "none" },
+            { mode: "story", text: "if you collect 4 hearts by the end you will receive a special gift on your special day", speaker: "sys", showSprite: "none" },
+            { mode: "story", text: "WAIT HOW DO YOU KNOW MY NAME AND HOW DO UK THAT ITS MY BIRTHDAY", speaker: "bf", showSprite: "bf_only" },
+            { mode: "story", text: "hehehhe :3 ", speaker: "sys", showSprite: "none" },
+            { mode: "story", text: "weirdo.....", speaker: "bf", showSprite: "bf_only" },
+            { mode: "story", text: "it is time for your second task", speaker: "sys", showSprite: "none" },
+            { mode: "story", text: "TASK 2: Memory Card", speaker: "sys", showSprite: "none" },
+            { mode: "story", text: "flip and match the same cards", speaker: "sys", showSprite: "none" },
+            { mode: "story", text: "use your memory to not let the virus hack the system", speaker: "sys", showSprite: "none" },
+            { mode: "story", text: "Alrighttt lets do thissssss!!!!", speaker: "bf", showSprite: "bf_only" },
+            
+            { mode: "gameplay_memory" },
+
+            { mode: "story", text: "matches successfully made", speaker: "sys", showSprite: "none", action: "give_second_heart" },
+            { mode: "story", text: "one life granted", speaker: "sys", showSprite: false },
+            { mode: "story", text: "2 down 2 more to go !!", speaker: "bf", showSprite: "bf_only" },
+            
+            // --- SCENE 4 ---
+            { mode: "story", text: "You have successfully matched all the cards", speaker: "sys", showSprite: "none" },
+            { mode: "story", text: "a perfect match like you and rochie :D", speaker: "sys", showSprite: "none" },
+            { mode: "story", text: "UK ROCHIE TOO???", speaker: "bf", showSprite: "bf_only" },
+            { mode: "story", text: " I know everything >:] ", speaker: "sys", showSprite: "none" },
+            { mode: "story", text: "ahhhhhh...........", speaker: "bf", showSprite: "bf_only" },
+            { mode: "story", text: "okay", speaker: "bf", showSprite: "bf_only" },
+            { mode: "story", text: "Well good job on reaching this far- ", speaker: "sys", showSprite: "none" },
+            { mode: "story", text: "OH NO", speaker: "sys", showSprite: "none", action: "glitch_obstacle" },
+            { mode: "story", text: "some of the viruses have entered the system", speaker: "sys", showSprite: "none" },
+            { mode: "story", text: "OH NO WHAT DO WE DO????", speaker: "bf", showSprite: "bf_only" },
+            { mode: "story", text: "Help us by eliminating the viruses on the next task!!!", speaker: "sys", showSprite: "none" },
+            { mode: "story", text: "TASK 3: WHACK THE VIRUS", speaker: "sys", showSprite: "none" },
+            { mode: "story", text: "Eliminate the virus from destroying important data", speaker: "sys", showSprite: "none" },
+            { mode: "story", text: "tap on the virus when it appears", speaker: "sys", showSprite: "none" },
+            
+            { mode: "gameplay_whack" },
+            
+            { mode: "story", text: "Viruses neutralized completely!", speaker: "sys", showSprite: "none", action: "give_third_heart" },
+            { mode: "story", text: "Third heart awarded!", speaker: "sys", showSprite: "none" },
+            { mode: "story", text: "Almost secure! One task left!", speaker: "bf", showSprite: "bf_only" },
+
+            // --- SCENE 5 ---
+            { mode: "story", text: "you need to complete one more task inorder to receive your special gift", speaker: "sys", showSprite: "none" },
+            { mode: "story", text: "Our system was created by Rochie herself", speaker: "sys", showSprite: "none" },
+            { mode: "story", text: "AHHH thats how uk rochie", speaker: "bf", showSprite: "bf_only" },
+            { mode: "story", text: "Yes, and she was so smart that she made the system's security really secure by implementing high level security patches which's answers only 2 people know in this whole world", speaker: "sys", showSprite: "none" },
+            { mode: "story", text: "awwww shes so sweeetttt", speaker: "bf", showSprite: "bf_only" },
+            { mode: "story", text: " thats why u wanted me to help you guys :]", speaker: "bf", showSprite: "bf_only" },
+            { mode: "story", text: "yes", speaker: "sys", showSprite: "none" },
+            { mode: "story", text: "okay..... but why dont u just ask rochie to access it?", speaker: "bf", showSprite: "bf_only" },
+            { mode: "story", text: "where is she any ways??", speaker: "bf", showSprite: "bf_only" },
+            { mode: "story", text: " moving on.....", speaker: "sys", showSprite: "none" },
+            { mode: "story", text: "inorder to access our core system, you need to complete the next task", speaker: "sys", showSprite: "none" },
+            { mode: "story", text: "ahh... okay.... *suspicious* ", speaker: "bf", showSprite: "bf_only" },
+            { mode: "story", text: "TASK 4: SECRET TETRIS", speaker: "sys", showSprite: "none" },
+            { mode: "story", text: "find all the words from the matrix to unlock the system", speaker: "sys", showSprite: "none" },
+
+            { mode: "gameplay_words" },
+
+            { mode: "story", text: "System fully decrypted! Accessing Core Engine...", speaker: "sys", showSprite: "none", action: "give_fourth_heart" },
+            { mode: "story", text: "All 4 hearts gathered completely!", speaker: "sys", showSprite: "none" },
+            
+            // --- SCENE 6 TRICKED SEQUENCE ---
+            { mode: "story", text: "YYAAYY", speaker: "bf", showSprite: "bf_only" },
+            { mode: "story", text: "i have collected all the hearts", speaker: "bf", showSprite: "bf_only" },
+            { mode: "story", text: "and i have helped you guys to access the system arent you guys happy-", speaker: "bf", showSprite: "bf_only" },
+            { mode: "story", text: " you are so naive", speaker: "evil", showSprite: "none" },
+            { mode: "story", text: "whaaa.....", speaker: "bf", showSprite: "bf_only" },
+            { mode: "story", text: " i have you tricked you", speaker: "evil", showSprite: "none" },
+            { mode: "story", text: " and you fell right into my TRAP!!", speaker: "evil", showSprite: "none" },
+            { mode: "story", text: "YOU? TRICK? WHO? ME?", speaker: "bf", showSprite: "bf_only" },
+            { mode: "story", text: "YES YOU", speaker: "evil", showSprite: "none" },
+            { mode: "story", text: " I HAVE BEEN TRICKING YOU THE WHOLE TIME TO HELP ME ACCESS THE CORE SYSTEM", speaker: "evil", showSprite: "none" },
+            { mode: "story", text: "AND YOU HAVE BEEN HELPING ME ALL ALONG BLINDLY", speaker: "evil", showSprite: "none" },
+            { mode: "story", text: "did u even care to ask who I AM", speaker: "evil", showSprite: "none" },
+            { mode: "story", text: "WHAT ARE U TALKING ABT??", speaker: "bf", showSprite: "bf_only" },
+            { mode: "story", text: "I THOUGHT I WAS HELPING YOU", speaker: "bf", showSprite: "bf_only" },
+            { mode: "story", text: "BET YOU WERE BUHAHAHAHHAHAA", speaker: "evil", showSprite: "none" },
+            { mode: "story", text: " so pathetic.", speaker: "evil", showSprite: "none" },
+            { mode: "story", text: "you and your rochie", speaker: "evil", showSprite: "none" },
+            { mode: "story", text: "OH NO", speaker: "bf", showSprite: "bf_only" },
+            { mode: "story", text: "WHERE IS ROCHIE", speaker: "bf", showSprite: "bf_only" },
+            { mode: "story", text: "bbbaaabbeeeee *echo*", speaker: "me", showSprite: "none" },
+            { mode: "story", text: "ROCHIE??", speaker: "bf", showSprite: "bf_only" },
+            { mode: "story", text: "WHERE IS SHE??", speaker: "bf", showSprite: "bf_only" },
+            { mode: "story", text: "WHAT HAVE YOU DONE TO HERRR???", speaker: "bf", showSprite: "bf_only" },
+            { mode: "story", text: "what she deserved", speaker: "evil", showSprite: "none" },
+            { mode: "story", text: "NOOOOOOOOOOOOOOOO *falls down* ", speaker: "bf", showSprite: "bf_only" },
+            { mode: "story", text: " OH NO what do i do nowww", speaker: "bf", showSprite: "bf_only" },
+            { mode: "story", text: "how do i rescue her", speaker: "bf", showSprite: "bf_only" },
+            { mode: "story", text: "BABEE IS THAT YOUU???", speaker: "me", showSprite: "none" },
+            { mode: "story", text: "SHELLY HOW DO I RESCUE YOU", speaker: "bf", showSprite: "bf_only" },
+            { mode: "story", text: " just follow the route", speaker: "me", showSprite: "none" },
+            { mode: "story", text: "but be careful of the obstacles", speaker: "me", showSprite: "none" },
+            { mode: "story", text: "if you hit them you loose a life", speaker: "me", showSprite: "none" },
+            { mode: "story", text: " FINAL TASK: THE FINAL CHASE", speaker: "sys", showSprite: "none" },
+            { mode: "story", text: "move left or right using the arrows on the screen", speaker: "sys", showSprite: "none" },
+            { mode: "story", text: "avoid the ⚠️", speaker: "sys", showSprite: "none" },
+            { mode: "story", text: "and collect the 🎁", speaker: "sys", showSprite: "none" },
+            
+            { mode: "gameplay_runner" },
+
+            // --- SCENE 7 GRAND FINALE SCRIPT PIPELINE ---
+            { mode: "story", text: "OMLL I DID IT", speaker: "bf", showSprite: "both_visible" },
+            { mode: "story", text: "I RESCUED YOU", speaker: "bf", showSprite: "both_visible" },
+            { mode: "story", text: "I KNEW YOU COULD DO THIS :D", speaker: "me", showSprite: "both_visible" },
+            { mode: "story", text: " i got soo scaredd i thought i destroyed your system", speaker: "bf", showSprite: "both_visible" },
+            { mode: "story", text: "Ohh nooo you didnt my lovee", speaker: "me", showSprite: "both_visible" },
+            { mode: "story", text: "Speaking abt systems", speaker: "me", showSprite: "both_visible" },
+            { mode: "story", text: "WHERES THAT B*TCH THAT LOCKED ME UP", speaker: "me", showSprite: "both_visible" },
+            { mode: "story", text: "no....", speaker: "evil", showSprite: "both_visible" },
+            { mode: "story", text: "NO", speaker: "evil", showSprite: "both_visible" },
+            { mode: "story", text: "THIS CANT BE", speaker: "evil", showSprite: "both_visible" },
+            { mode: "story", text: "HOW DID YOU.....", speaker: "evil", showSprite: "both_visible" },
+            { mode: "story", text: "HOW DID HE......", speaker: "evil", showSprite: "both_visible" },
+            { mode: "story", text: "NOOOOOOOOOO", speaker: "evil", showSprite: "both_visible" },
+            { mode: "story", text: "yeaahh B*TCH", speaker: "me", showSprite: "both_visible" },
+            { mode: "story", text: "THATS RIGHT", speaker: "me", showSprite: "both_visible" },
+            { mode: "story", text: "MY BOYFRIEND rescued me", speaker: "me", showSprite: "both_visible" },
+            { mode: "story", text: "YOU cant stop me ", speaker: "evil", showSprite: "both_visible" },
+            { mode: "story", text: "I have already hacked into YOUR system", speaker: "evil", showSprite: "both_visible" },
+            { mode: "story", text: "oh nooo what will we doo nowwww", speaker: "bf", showSprite: "both_visible" },
+            { mode: "story", text: "ohhh dww lemme just *codes an amazing program with 100000+ aura that destroys the villain system*", speaker: "me", showSprite: "both_visible" },
+            { mode: "story", text: "NOOOOOOOOOO *dies*", speaker: "evil", showSprite: "both_visible" },
+            { mode: "story", text: "OMLLL WE DID IT", speaker: "bf", showSprite: "both_visible" },
+            { mode: "story", text: "WE?? its alls you babe ;3", speaker: "me", showSprite: "both_visible" },
+            { mode: "story", text: "AWWWW :D", speaker: "bf", showSprite: "both_visible" },
+            { mode: "story", text: "btwww where is my special gift :3", speaker: "me", showSprite: "both_visible" },
+            { mode: "story", text: "standing right infront of you duuhh", speaker: "me", showSprite: "both_visible" },
+            
+            // --- OUTRO PURIFIED END SCRIPTS ---
+            { mode: "story", text: "and then they got married to each other and lived happily ever after 🩷🩷", speaker: "pure", showSprite: "none" },
+            { mode: "story", text: "FIN", speaker: "pure", showSprite: "none" }
         ];
 
-        // Core Question Data Pool
         const triviaData = [
             { q: "when is our anniversary?", o: ["Dec 4th", "Dec 5th", "Dec 6th", "Dec 7th"], a: 1 },
             { q: "Where did we first hangout?", o: ["Amphitheatre", "Canteen", "Library", "Staff room"], a: 2 },
@@ -256,13 +463,52 @@
             { q: "What was the first gift u gave me?", o: ["Ferrero rocher", "Lindt", "Small Rose flower", "BTS album"], a: 2 }
         ];
 
+        const memoryImages = ["image1.jpg", "image2.jpg", "image3.jpeg", "image4.jpeg", "image5.jpeg"];
+
+        const wordSearchTargetWords = ["PRINCHU", "SHELLY", "SHAWARMA", "SONIC"];
+        const wordSearchGridMatrix = [
+            ['P','R','I','N','C','H','U','X'],
+            ['S','H','E','L','L','Y','W','A'],
+            ['S','H','A','W','A','R','M','A'],
+            ['F','W','B','G','J','Z','Y','T'],
+            ['X','Y','D','S','O','N','I','C'],
+            ['B','C','N','R','M','O','W','D'],
+            ['O','P','A','T','V','E','X','A'],
+            ['M','K','L','H','P','Q','Z','Y']
+        ];
+
+        const wordCoordinates = {
+            "PRINCHU": ["0,0", "0,1", "0,2", "0,3", "0,4", "0,5", "0,6"],
+            "SHELLY":  ["1,0", "1,1", "1,2", "1,3", "1,4", "1,5"],
+            "SHAWARMA":["2,0", "2,1", "2,2", "2,3", "2,4", "2,5", "2,6", "2,7"],
+            "SONIC":   ["4,3", "4,4", "4,5", "4,6", "4,7"]
+        };
+
         let timePointer = 0;
         let activeTriviaIdx = 0;
         let selectedNodeIdx = null;
         let textAnimationActive = false;
         let textAnimationId;
 
-        // Typewriter Typography Engine
+        let firstFlippedCard = null;
+        let secondFlippedCard = null;
+        let memoryBoardLocked = false;
+        let correctMatchesCount = 0;
+
+        let whackLoopsRun = 0;
+        let virusSpawnTimerId = null;
+        let currentHoleActiveIdx = null;
+
+        let selectedWordCells = [];
+        let discoveredWordsCount = 0;
+
+        let currentLaneIdx = 1;
+        const positionLanesX = [27, 147, 267]; 
+        let runnerTickerIntervalId = null;
+        let obstacleGenerationId = null;
+        let pointsCollected = 0;
+        let livesCountLeft = 0; // Modified here: Initialize to 0 so the canvas defaults clean before triggers load[cite: 3]
+
         function runTypewriter(target, txt, speed = 40) {
             target.innerHTML = "";
             textAnimationActive = true;
@@ -280,13 +526,10 @@
             step();
         }
 
-        // Timeline Routing Engine
         function processTimelineFrame() {
             if (timePointer >= storyTimeline.length) return;
-
             const currentFrame = storyTimeline[timePointer];
 
-            // 1. Handling Interactive Game View Transitions
             if (currentFrame.mode === "gameplay_trivia") {
                 document.getElementById('dialogue-field').style.display = 'none';
                 document.getElementById('sprite-container').style.opacity = '0';
@@ -296,8 +539,47 @@
                 return;
             }
 
-            // 2. Handling Narrative Frame View Configurations
+            if (currentFrame.mode === "gameplay_memory") {
+                document.getElementById('dialogue-field').style.display = 'none';
+                document.getElementById('sprite-container').style.opacity = '0';
+                document.getElementById('prompt-guide').style.display = 'none';
+                document.getElementById('memory-container').style.display = 'flex';
+                initializeMemoryGame();
+                return;
+            }
+
+            if (currentFrame.mode === "gameplay_whack") {
+                document.getElementById('dialogue-field').style.display = 'none';
+                document.getElementById('sprite-container').style.opacity = '0';
+                document.getElementById('prompt-guide').style.display = 'none';
+                document.getElementById('whack-container').style.display = 'flex';
+                startWhackAVirusGameLoop();
+                return;
+            }
+
+            if (currentFrame.mode === "gameplay_words") {
+                document.getElementById('dialogue-field').style.display = 'none';
+                document.getElementById('sprite-container').style.opacity = '0';
+                document.getElementById('prompt-guide').style.display = 'none';
+                document.getElementById('word-container').style.display = 'flex';
+                initializeWordSearchGame();
+                return;
+            }
+
+            if (currentFrame.mode === "gameplay_runner") {
+                document.getElementById('dialogue-field').style.display = 'none';
+                document.getElementById('sprite-container').style.opacity = '0';
+                document.getElementById('prompt-guide').style.display = 'none';
+                document.getElementById('runner-container').style.display = 'flex';
+                initializeRunnerChaseGame();
+                return;
+            }
+
             document.getElementById('trivia-container').style.display = 'none';
+            document.getElementById('memory-container').style.display = 'none';
+            document.getElementById('whack-container').style.display = 'none';
+            document.getElementById('word-container').style.display = 'none';
+            document.getElementById('runner-container').style.display = 'none';
             document.getElementById('dialogue-field').style.display = 'flex';
             document.getElementById('prompt-guide').style.display = 'block';
 
@@ -305,25 +587,55 @@
             const characterBox = document.getElementById('sprite-container');
             const destination = document.getElementById('text-target');
 
-            // Set borders and styling classes
-            field.className = currentFrame.speaker === "bf" ? "dialogue-box speaker-bf" : "dialogue-box speaker-sys";
-            characterBox.style.opacity = currentFrame.showSprite ? "1" : "0";
-
-            // Process script actions (Awards heart layout dynamically)
-            if (currentFrame.action === "give_heart") {
-                document.getElementById('hud-bar').innerHTML = `<img src="C:\\Users\\Dell\\Desktop\\projects\\bday project\\heart.png" class="heart-icon" alt="Life">`;
+            // Apply style classification matrices
+            if (currentFrame.speaker === "bf") { field.className = "dialogue-box speaker-bf"; }
+            else if (currentFrame.speaker === "sys") { field.className = "dialogue-box speaker-sys"; }
+            else if (currentFrame.speaker === "evil") { field.className = "dialogue-box speaker-evil"; }
+            else if (currentFrame.speaker === "me") { field.className = "dialogue-box speaker-me"; }
+            else if (currentFrame.speaker === "pure") { field.className = "dialogue-box speaker-pure"; document.getElementById('prompt-guide').style.display = 'none'; }
+            
+            // Dynamic Sprite configuration switcher engine
+            if (currentFrame.showSprite === "bf_only") {
+                characterBox.innerHTML = `<img id="boyfriend-sprite" class="actor-img" src="boyfie.png" alt="Boyfriend">`;
+                characterBox.style.opacity = "1";
+            } else if (currentFrame.showSprite === "both_visible") {
+                characterBox.innerHTML = `
+                    <img id="boyfriend-sprite" class="actor-img" src="boyfie.png" alt="Boyfriend">
+                    <img id="me-sprite" class="actor-img" src="me.png" alt="Rochie">
+                `;
+                characterBox.style.opacity = "1";
+            } else {
+                characterBox.style.opacity = "0";
             }
+
+            if (currentFrame.action === "glitch_obstacle") {
+                characterBox.innerHTML = `<img id="boyfriend-sprite" class="actor-img flash-scale" src="obstacle.png" alt="Obstacle">`;
+                characterBox.style.opacity = "1";
+                setTimeout(() => { characterBox.style.opacity = "0"; }, 1200);
+            }
+
+            if (currentFrame.action === "give_first_heart") livesCountLeft = 1;
+            if (currentFrame.action === "give_second_heart") livesCountLeft = 2;
+            if (currentFrame.action === "give_third_heart") livesCountLeft = 3;
+            if (currentFrame.action === "give_fourth_heart") livesCountLeft = 4;
+            refreshHeartsHudLayout();
 
             clearTimeout(textAnimationId);
             runTypewriter(destination, currentFrame.text);
         }
 
-        // Render Trivia Component Function
+        function refreshHeartsHudLayout() {
+            let hud = document.getElementById('hud-bar');
+            hud.innerHTML = '';
+            for (let i = 0; i < livesCountLeft; i++) {
+                hud.innerHTML += `<img src="heart.png" class="heart-icon" alt="Life">`;
+            }
+        }
+
         function renderTriviaInterface() {
             selectedNodeIdx = null;
             const currentQuestion = triviaData[activeTriviaIdx];
             document.getElementById('q-box').innerText = currentQuestion.q;
-            
             const grid = document.getElementById('opts-grid');
             grid.innerHTML = '';
 
@@ -340,10 +652,8 @@
             });
         }
 
-        // Validate Trivia Input Engine
         function evaluateTriviaAnswer() {
             if (selectedNodeIdx === null) return;
-
             if (selectedNodeIdx === triviaData[activeTriviaIdx].a) {
                 activeTriviaIdx++;
                 if (activeTriviaIdx >= triviaData.length) {
@@ -353,13 +663,172 @@
                     renderTriviaInterface();
                 }
             } else {
-                alert("❌ UNHANDLED MISMATCH SIGNATURE. ATTEMPT AGAIN.");
+                alert("❌ NGAAEHHHHH WRONGGGGGGG >:( \n-rochie :3\n");
             }
         }
 
-        // Global Action Event Controller
+        function initializeMemoryGame() {
+            correctMatchesCount = 0; firstFlippedCard = null; secondFlippedCard = null; memoryBoardLocked = false;
+            const gridElement = document.getElementById('memory-grid');
+            gridElement.innerHTML = '';
+            let gameDeck = [...memoryImages, ...memoryImages];
+            gameDeck.sort(() => Math.random() - 0.5);
+
+            gameDeck.forEach((imgFilename) => {
+                const cardNode = document.createElement('div');
+                cardNode.className = 'card'; cardNode.dataset.imageMatch = imgFilename;
+                cardNode.innerHTML = `<div class="card-back"></div><div class="card-front" style="background-image: url('${imgFilename}');"></div>`;
+                cardNode.onclick = () => handleCardFlip(cardNode);
+                gridElement.appendChild(cardNode);
+            });
+        }
+
+        function handleCardFlip(clickedCard) {
+            if (memoryBoardLocked) return;
+            if (clickedCard === firstFlippedCard) return;
+            if (clickedCard.classList.contains('flipped')) return;
+            clickedCard.classList.add('flipped');
+
+            if (!firstFlippedCard) { firstFlippedCard = clickedCard; return; }
+            secondFlippedCard = clickedCard; memoryBoardLocked = true;
+
+            if (firstFlippedCard.dataset.imageMatch === secondFlippedCard.dataset.imageMatch) {
+                correctMatchesCount++; firstFlippedCard = null; secondFlippedCard = null; memoryBoardLocked = false;
+                if (correctMatchesCount === 5) { setTimeout(() => { timePointer++; processTimelineFrame(); }, 1000); }
+            } else {
+                setTimeout(() => { firstFlippedCard.classList.remove('flipped'); secondFlippedCard.classList.remove('flipped'); firstFlippedCard = null; secondFlippedCard = null; memoryBoardLocked = false; }, 900);
+            }
+        }
+
+        function startWhackAVirusGameLoop() { whackLoopsRun = 0; spawnVirusCycleElement(); }
+        function spawnVirusCycleElement() {
+            const virusTargets = document.querySelectorAll('.virus-target');
+            virusTargets.forEach(tgt => tgt.style.display = 'none');
+            if (whackLoopsRun >= 12) { clearTimeout(virusSpawnTimerId); timePointer++; processTimelineFrame(); return; }
+            whackLoopsRun++;
+            const randomHoleIdx = Math.floor(Math.random() * 9);
+            currentHoleActiveIdx = randomHoleIdx;
+            virusTargets[randomHoleIdx].style.display = 'block';
+            virusSpawnTimerId = setTimeout(spawnVirusCycleElement, 2000);
+        }
+        function whackTargetHit(clickedHoleIdx) {
+            if (clickedHoleIdx === currentHoleActiveIdx) {
+                const virusTargets = document.querySelectorAll('.virus-target');
+                if (virusTargets[clickedHoleIdx].style.display === 'block') { virusTargets[clickedHoleIdx].style.display = 'none'; }
+            }
+        }
+
+        function initializeWordSearchGame() {
+            discoveredWordsCount = 0; selectedWordCells = [];
+            const bankElement = document.getElementById('word-bank');
+            bankElement.innerHTML = '';
+            wordSearchTargetWords.forEach(wrd => { bankElement.innerHTML += `<div class="bank-word" id="word-${wrd}">${wrd}</div>`; });
+            const gridElement = document.getElementById('word-grid');
+            gridElement.innerHTML = '';
+
+            for (let r = 0; r < 8; r++) {
+                for (let c = 0; c < 8; c++) {
+                    const cellNode = document.createElement('div');
+                    cellNode.className = 'grid-cell'; cellNode.innerText = wordSearchGridMatrix[r][c]; cellNode.dataset.coordKey = `${r},${c}`;
+                    cellNode.onclick = () => handleCellSelectionToggle(cellNode);
+                    gridElement.appendChild(cellNode);
+                }
+            }
+        }
+
+        function handleCellSelectionToggle(cellNode) {
+            if (cellNode.classList.contains('confirmed')) return;
+            const coordinateKey = cellNode.dataset.coordKey;
+            const existingIdx = selectedWordCells.indexOf(coordinateKey);
+            if (existingIdx > -1) { selectedWordCells.splice(existingIdx, 1); cellNode.classList.remove('selected'); }
+            else { selectedWordCells.push(coordinateKey); cellNode.classList.add('selected'); }
+            evaluateWordMatrixSelection();
+        }
+
+        function evaluateWordMatrixSelection() {
+            const absoluteCurrentSelectionStr = [...selectedWordCells].sort().join("|");
+            for (let matchTargetWrd of wordSearchTargetWords) {
+                const wordElementBank = document.getElementById(`word-${matchTargetWrd}`);
+                if (wordElementBank.classList.contains('found')) continue;
+                const puzzleTargetCoordsStr = [...wordCoordinates[matchTargetWrd]].sort().join("|");
+
+                if (absoluteCurrentSelectionStr === puzzleTargetCoordsStr) {
+                    wordCoordinates[matchTargetWrd].forEach(coordinate => { document.querySelector(`[data-coord-key='${coordinate}']`).className = 'grid-cell confirmed'; });
+                    wordElementBank.classList.add('found'); selectedWordCells = []; discoveredWordsCount++;
+                    if (discoveredWordsCount === wordSearchTargetWords.length) { setTimeout(() => { timePointer++; processTimelineFrame(); }, 1200); }
+                    return;
+                }
+            }
+        }
+
+        function initializeRunnerChaseGame() {
+            pointsCollected = 0; currentLaneIdx = 1;
+            document.getElementById('player-avatar').style.left = positionLanesX[currentLaneIdx] + "px";
+            const oldEntities = document.querySelectorAll('.falling-entity');
+            oldEntities.forEach(e => e.remove());
+            runnerTickerIntervalId = setInterval(executeRunnerPhysicsTick, 25);
+            obstacleGenerationId = setInterval(generateIncomingFallingEntity, 1300);
+        }
+
+        function shiftPlayerLane(directionOffset) {
+            currentLaneIdx += directionOffset;
+            if (currentLaneIdx < 0) currentLaneIdx = 0;
+            if (currentLaneIdx > 2) currentLaneIdx = 2;
+            document.getElementById('player-avatar').style.left = positionLanesX[currentLaneIdx] + "px";
+        }
+
+        function generateIncomingFallingEntity() {
+            const viewport = document.getElementById('canvas-viewport');
+            const element = document.createElement('div');
+            element.className = 'falling-entity';
+            const randomLane = Math.floor(Math.random() * 3);
+            element.style.left = (positionLanesX[randomLane] + 5) + "px";
+            element.style.top = "-40px"; element.dataset.lane = randomLane;
+
+            if (Math.random() > 0.4) {
+                element.dataset.type = 'danger'; element.style.backgroundImage = "url('obstacle.png')";
+            } else {
+                element.dataset.type = 'gift'; element.style.backgroundImage = "url('gift.png')";
+            }
+            viewport.appendChild(element);
+        }
+
+        function executeRunnerPhysicsTick() {
+            const entities = document.querySelectorAll('.falling-entity');
+            const playerBottomY = 10; const playerHeight = 45;
+
+            entities.forEach((entity) => {
+                let currentTopY = parseInt(entity.style.top);
+                currentTopY += 4; entity.style.top = currentTopY + "px";
+                if (currentTopY > 260) { entity.remove(); return; }
+
+                let entityBottomY = 260 - (currentTopY + 35);
+                if (entityBottomY <= (playerBottomY + playerHeight) && entityBottomY >= playerBottomY) {
+                    if (parseInt(entity.dataset.lane) === currentLaneIdx) {
+                        if (entity.dataset.type === 'danger') {
+                            entity.remove(); livesCountLeft--; refreshHeartsHudLayout();
+                            if (livesCountLeft <= 0) {
+                                clearAllRunnerIntervalThreads();
+                                alert("❌ CORE OVERLOAD. RESCUE INTERRUPTED. RETRY CHASE.");
+                                livesCountLeft = 4; refreshHeartsHudLayout(); initializeRunnerChaseGame();
+                            }
+                        } else {
+                            entity.remove(); pointsCollected++;
+                            if (pointsCollected >= 5) { clearAllRunnerIntervalThreads(); timePointer++; processTimelineFrame(); }
+                        }
+                    }
+                }
+            });
+        }
+
+        function clearAllRunnerIntervalThreads() { clearInterval(runnerTickerIntervalId); clearInterval(obstacleGenerationId); }
+
         function canvasClickEvent() {
-            if (storyTimeline[timePointer].mode === "gameplay_trivia") return;
+            if (storyTimeline[timePointer].mode === "gameplay_trivia" || 
+                storyTimeline[timePointer].mode === "gameplay_memory" || 
+                storyTimeline[timePointer].mode === "gameplay_whack" ||
+                storyTimeline[timePointer].mode === "gameplay_words" ||
+                storyTimeline[timePointer].mode === "gameplay_runner") return;
 
             if (textAnimationActive) {
                 clearTimeout(textAnimationId);
@@ -371,7 +840,6 @@
             }
         }
 
-        // Application Start Thread
         window.onload = () => {
             processTimelineFrame();
         };
