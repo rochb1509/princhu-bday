@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>System Core</title>
+    <style>
+        :root {
+            --bg-color: #000000;
+            --system-green: #00ff66;
+            --boyfriend-white: #ffffff;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--bg-color);
+            font-family: 'Courier New', Courier, monospace;
+            overflow: hidden;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        #game-container {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            box-sizing: border-box;
+            position: relative;
+        }
+
+        /* HUD Bar for Lives Counter */
+        #hud-bar {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            gap: 5px;
+            z-index: 10;
+        }
+
+        .heart-icon {
+            width: 32px;
+            height: 32px;
+            image-rendering: pixelated;
+            animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        /* Sprite Viewport */
+        #sprite-container {
+            height: 150px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        #boyfriend-sprite {
+            height: 100%;
+            width: auto;
+            image-rendering: pixelated;
+        }
+
+        /* Story Dialogue Module */
+        .dialogue-box {
+            width: 90%;
+            max-width: 400px;
+            min-height: 110px;
+            background-color: #000000;
+            padding: 15px;
+            box-sizing: border-box;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            font-size: 1.05rem;
+            font-weight: bold;
+            line-height: 1.4;
+        }
+
+        .speaker-bf { border: 2px solid var(--boyfriend-white); color: var(--boyfriend-white); }
+        .speaker-sys { border: 2px solid var(--system-green); color: var(--system-green); box-shadow: 0 0 10px rgba(0, 255, 102, 0.2); }
+
+        /* --- TRIVIA PROTOCOL INTERFACE STYLES --- */
+        #trivia-container {
+            display: none;
+            width: 90%;
+            max-width: 400px;
+            flex-direction: column;
+            align-items: center;
+            box-sizing: border-box;
+        }
+
+        .question-frame {
+            background-image: url("C:\Users\Dell\Desktop\projects\bday project\princhu-bday\question.png");
+            background-size: 100% 100%;
+            background-repeat: no-repeat;
+            background-color: #161b22; /* Fallback frame fill color */
+            border: 2px solid #ff007f;  /* Fallback frame custom border */
+            border-radius: 8px;
+            width: 100%;
+            padding: 30px 20px;
+            box-sizing: border-box;
+            min-height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            font-weight: bold;
+            font-size: 1rem;
+            text-align: center;
+        }
+
+        .options-grid {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin: 20px 0;
+        }
+
+        .option-node {
+            background-image: url("C:\Users\Dell\Desktop\projects\bday project\princhu-bday\option.png");
+            background-size: 100% 100%;
+            background-repeat: no-repeat;
+            background-color: #e3b341; /* Fallback visible yellow button fill */
+            border: 2px solid #ffffff;
+            border-radius: 6px;
+            padding: 18px 15px;
+            color: #000000; /* High contrast black text color */
+            font-weight: bold;
+            font-size: 0.95rem;
+            font-family: inherit;
+            cursor: pointer;
+            width: 100%;
+            text-align: center;
+            box-sizing: border-box;
+            transition: transform 0.1s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .option-node.selected {
+            transform: scale(0.96);
+            filter: brightness(0.85) contrast(1.2);
+            border: 2px solid var(--system-green); /* Visual indicator for selection */
+        }
+
+        .submit-trigger {
+            background-image: url("C:\Users\Dell\Desktop\projects\bday project\princhu-bday\submit.png");
+            background-size: 100% 100%;
+            background-repeat: no-repeat;
+            background-color: var(--system-green); /* Fallback active background */
+            color: #000000;
+            font-weight: bold;
+            font-family: inherit;
+            border: 2px solid #ffffff;
+            border-radius: 6px;
+            width: 160px;
+            height: 50px;
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+            transition: transform 0.1s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        /* Fallback text description inside button if local image fails */
+        .submit-trigger::after {
+            content: "SUBMIT";
+        }
+        
+        .submit-trigger:active {
+            transform: scale(0.95);
+        }
+
+        .tap-hint {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            font-size: 0.75rem;
+            color: #444444;
+            letter-spacing: 1px;
+            animation: pulse 1.5s infinite ease-in-out;
+        }
+
+        @keyframes pulse { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }
+        @keyframes popIn { from { transform: scale(0); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    </style>
+</head>
+<body>
+
+    <div id="hud-bar"></div>
+
+    <div id="game-container" onclick="canvasClickEvent()">
+        
+        <div id="sprite-container">
+            <img id="boyfriend-sprite" src="C:\Users\Dell\Desktop\projects\bday project\boyfie.png" alt="Boyfriend">
+        </div>
+
+        <div id="dialogue-field" class="dialogue-box speaker-bf">
+            <span id="text-target"></span>
+        </div>
+
+        <div id="trivia-container" onclick="event.stopPropagation()">
+            <div id="q-box" class="question-frame">Loading Question...</div>
+            <div class="options-grid" id="opts-grid"></div>
+            <button class="submit-trigger" onclick="evaluateTriviaAnswer()"></button>
+        </div>
+
+        <div id="prompt-guide" class="tap-hint">[ TAP SCREEN TO CONTINUE ]</div>
+    </div>
+
+    <script>
+        // Game Stage Configuration Array
+        const storyTimeline = [
+            // --- SCENE 1 PIPELINE ---
+            { mode: "story", text: "wait.....what happend? where am i?", speaker: "bf", showSprite: false },
+            { mode: "story", text: "Unidentified entity trying to access system", speaker: "sys", showSprite: false },
+            { mode: "story", text: "what is this? WAIT WHY DO I LOOK LIKE THIS???", speaker: "bf", showSprite: true },
+            { mode: "story", text: "Help us to control these entities so they dont hack into the system", speaker: "sys", showSprite: true },
+            { mode: "story", text: "Well, i guess this is what im doing now", speaker: "bf", showSprite: true },
+            
+            // --- SCENE 2 TRIVIA ANNOUNCEMENT ---
+            { mode: "story", text: "TASK 1: The Trivia Challenge", speaker: "sys", showSprite: false },
+            { mode: "story", text: "Answer these questions to gain access to the system", speaker: "sys", showSprite: false },
+            
+            // --- INTERACTIVE PLAY TRANSITION PIN ---
+            { mode: "gameplay_trivia" },
+            
+            // --- SCENE 2 OUTRO PIPELINE ---
+            { mode: "story", text: "Access granted", speaker: "sys", showSprite: false, action: "give_heart" },
+            { mode: "story", text: "One life received", speaker: "sys", showSprite: false },
+            { mode: "story", text: "wow i got a heart!!!", speaker: "bf", showSprite: true },
+            { mode: "story", text: "[ Scene 2 Complete. Ready for Next Phase! ]", speaker: "sys", showSprite: false }
+        ];
+
+        // Core Question Data Pool
+        const triviaData = [
+            { q: "when is our anniversary?", o: ["Dec 4th", "Dec 5th", "Dec 6th", "Dec 7th"], a: 1 },
+            { q: "Where did we first hangout?", o: ["Amphitheatre", "Canteen", "Library", "Staff room"], a: 2 },
+            { q: "What did I make for you for the first time?", o: ["Chicken cutlet", "Egg puffs", "Chicken breast", "Noodles"], a: 2 },
+            { q: "What was the first gift u gave me?", o: ["Ferrero rocher", "Lindt", "Small Rose flower", "BTS album"], a: 2 }
+        ];
+
+        let timePointer = 0;
+        let activeTriviaIdx = 0;
+        let selectedNodeIdx = null;
+        let textAnimationActive = false;
+        let textAnimationId;
+
+        // Typewriter Typography Engine
+        function runTypewriter(target, txt, speed = 40) {
+            target.innerHTML = "";
+            textAnimationActive = true;
+            let characterIndex = 0;
+            
+            function step() {
+                if (characterIndex < txt.length) {
+                    target.innerHTML += txt.charAt(characterIndex);
+                    characterIndex++;
+                    textAnimationId = setTimeout(step, speed);
+                } else {
+                    textAnimationActive = false;
+                }
+            }
+            step();
+        }
+
+        // Timeline Routing Engine
+        function processTimelineFrame() {
+            if (timePointer >= storyTimeline.length) return;
+
+            const currentFrame = storyTimeline[timePointer];
+
+            // 1. Handling Interactive Game View Transitions
+            if (currentFrame.mode === "gameplay_trivia") {
+                document.getElementById('dialogue-field').style.display = 'none';
+                document.getElementById('sprite-container').style.opacity = '0';
+                document.getElementById('prompt-guide').style.display = 'none';
+                document.getElementById('trivia-container').style.display = 'flex';
+                renderTriviaInterface();
+                return;
+            }
+
+            // 2. Handling Narrative Frame View Configurations
+            document.getElementById('trivia-container').style.display = 'none';
+            document.getElementById('dialogue-field').style.display = 'flex';
+            document.getElementById('prompt-guide').style.display = 'block';
+
+            const field = document.getElementById('dialogue-field');
+            const characterBox = document.getElementById('sprite-container');
+            const destination = document.getElementById('text-target');
+
+            // Set borders and styling classes
+            field.className = currentFrame.speaker === "bf" ? "dialogue-box speaker-bf" : "dialogue-box speaker-sys";
+            characterBox.style.opacity = currentFrame.showSprite ? "1" : "0";
+
+            // Process script actions (Awards heart layout dynamically)
+            if (currentFrame.action === "give_heart") {
+                document.getElementById('hud-bar').innerHTML = `<img src="C:\\Users\\Dell\\Desktop\\projects\\bday project\\heart.png" class="heart-icon" alt="Life">`;
+            }
+
+            clearTimeout(textAnimationId);
+            runTypewriter(destination, currentFrame.text);
+        }
+
+        // Render Trivia Component Function
+        function renderTriviaInterface() {
+            selectedNodeIdx = null;
+            const currentQuestion = triviaData[activeTriviaIdx];
+            document.getElementById('q-box').innerText = currentQuestion.q;
+            
+            const grid = document.getElementById('opts-grid');
+            grid.innerHTML = '';
+
+            currentQuestion.o.forEach((optionText, nodeIndex) => {
+                const choiceBtn = document.createElement('button');
+                choiceBtn.className = 'option-node';
+                choiceBtn.innerText = optionText;
+                choiceBtn.onclick = () => {
+                    document.querySelectorAll('.option-node').forEach(n => n.classList.remove('selected'));
+                    choiceBtn.classList.add('selected');
+                    selectedNodeIdx = nodeIndex;
+                };
+                grid.appendChild(choiceBtn);
+            });
+        }
+
+        // Validate Trivia Input Engine
+        function evaluateTriviaAnswer() {
+            if (selectedNodeIdx === null) return;
+
+            if (selectedNodeIdx === triviaData[activeTriviaIdx].a) {
+                activeTriviaIdx++;
+                if (activeTriviaIdx >= triviaData.length) {
+                    timePointer++;
+                    processTimelineFrame();
+                } else {
+                    renderTriviaInterface();
+                }
+            } else {
+                alert("❌ UNHANDLED MISMATCH SIGNATURE. ATTEMPT AGAIN.");
+            }
+        }
+
+        // Global Action Event Controller
+        function canvasClickEvent() {
+            if (storyTimeline[timePointer].mode === "gameplay_trivia") return;
+
+            if (textAnimationActive) {
+                clearTimeout(textAnimationId);
+                document.getElementById('text-target').innerText = storyTimeline[timePointer].text;
+                textAnimationActive = false;
+            } else {
+                timePointer++;
+                processTimelineFrame();
+            }
+        }
+
+        // Application Start Thread
+        window.onload = () => {
+            processTimelineFrame();
+        };
+    </script>
+</body>
+</html>
